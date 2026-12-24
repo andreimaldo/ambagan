@@ -196,7 +196,7 @@ function renderMatrix(owes) {
     text.append(title);
     svg.append(svgNode('rect', { x: col * W, y: row * H, width: W, height: H, class: cls }), text);
   };
-  cell(0, 0, 'Names', 'head');
+  cell(0, 0, '→', 'head');
   people.forEach((p, i) => {
     cell(i + 1, 0, p.name, 'head');
     cell(0, i + 1, p.name, 'head');
