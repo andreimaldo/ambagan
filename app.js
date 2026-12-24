@@ -8,13 +8,15 @@ const $ = id => document.getElementById(id);
 const money = cents => (cents / 100).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /* ---------- State ---------- */
-// people: [{id, name}]   expenses: [{description, by, for, amount}]  (by/for hold a person id)
+// people: [{id, name}]   expenses: [{description, by, for, amount}]  (by: a person id; for: list of ids, or ['all'])
 let state = load();
-function blankRow() { return { description: '', by: '', for: '', amount: '' }; }
+function blankRow() { return { description: '', by: '', for: [], amount: '' }; }
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (Array.isArray(s.people) && Array.isArray(s.expenses)) {
+      // Older saved rows held a single name in "for".
+      s.expenses.forEach(e => { if (!Array.isArray(e.for)) e.for = e.for ? [e.for] : []; });
       return s;
     }
   } catch (e) { /* storage empty or unavailable */ }
@@ -28,22 +30,22 @@ function save() {
 /* ---------- Calculations (no page access, safe to move to a server) ---------- */
 
 // owes[i][j] = what person i owes person j after offsetting both directions.
-// "all" is split equally among the people currently in Setup, as in the workbook.
+// An expense is split equally among everyone in "Paid For"; "all" means everyone in Setup.
+// A row that names a removed person is not counted until it is fixed.
 function payMatrix(people, expenses) {
   const n = people.length;
   const index = new Map(people.map((p, i) => [p.id, i]));
   const direct = people.map(() => Array(n).fill(0)); // direct[payer][recipient]
-  const group = Array(n).fill(0);                    // group[payer], paid for "all"
   for (const e of expenses) {
     const payer = index.get(e.by);
     const cents = Math.round(Number(e.amount) * 100);
     if (payer === undefined || !(cents > 0)) continue;
-    if (e.for === ALL) group[payer] += cents;
-    else if (index.has(e.for)) direct[payer][index.get(e.for)] += cents;
+    const to = e.for.includes(ALL) ? people.map((_, i) => i) : e.for.map(id => index.get(id));
+    if (!to.length || to.includes(undefined)) continue;
+    for (const i of to) direct[payer][i] += cents / to.length;
   }
-  const gross = (i, j) => direct[j][i] + group[j] / n;
   return people.map((_, i) => people.map((_, j) =>
-    i === j ? 0 : Math.max(0, Math.round(gross(i, j) - gross(j, i)))));
+    i === j ? 0 : Math.max(0, Math.round(direct[j][i] - direct[i][j]))));
 }
 
 // Positive net = To Receive, negative = To Pay, zero = Unaffected.
@@ -110,15 +112,44 @@ function checkName(value, ownId) {
   return '';
 }
 
-function picker(row, field, withAll, label) {
+function picker(row, field, label) {
   const select = el('select', { ariaLabel: label }, new Option('Select', ''));
-  if (withAll) select.add(new Option(ALL, ALL));
   state.people.forEach(p => select.add(new Option(p.name, p.id)));
   const known = [...select.options].some(o => o.value === row[field]);
   if (!known) { select.add(new Option('(removed name)', row[field])); select.className = 'invalid'; }
   select.value = row[field];
   select.onchange = () => { row[field] = select.value; select.className = ''; renderResults(); };
   return select;
+}
+
+// "Paid For" picker: tick one or more names, or "all".
+function multiPicker(row) {
+  const summary = el('summary', { ariaLabel: 'Paid For' });
+  const list = el('div', {});
+  const box = el('details', { className: 'multi' }, summary, list);
+  const names = new Map([[ALL, ALL], ...state.people.map(p => [p.id, p.name])]);
+  const refresh = () => {
+    summary.textContent = row.for.map(id => names.get(id) || '(removed name)').join(', ') || 'Select';
+    summary.className = row.for.every(id => names.has(id)) ? '' : 'invalid';
+  };
+  const draw = () => {
+    const ids = [...names.keys(), ...row.for.filter(id => !names.has(id))];
+    list.replaceChildren(...ids.map(id => {
+      const check = el('input', { type: 'checkbox', checked: row.for.includes(id) });
+      check.onchange = () => {
+        // "all" and individual names exclude each other.
+        if (!check.checked) row.for = row.for.filter(x => x !== id);
+        else row.for = id === ALL ? [ALL] : [...row.for.filter(x => x !== ALL), id];
+        list.querySelectorAll('input').forEach((c, i) => { c.checked = row.for.includes(ids[i]); });
+        refresh();
+        renderResults();
+      };
+      return el('label', {}, check, names.get(id) || '(removed name)');
+    }));
+  };
+  draw();
+  refresh();
+  return box;
 }
 
 function renderLog() {
@@ -133,7 +164,7 @@ function renderLog() {
     };
     const remove = el('button', { type: 'button', textContent: '×', ariaLabel: 'Remove row' });
     remove.onclick = () => { state.expenses.splice(i, 1); renderLog(); renderResults(); };
-    return el('tr', {}, ...[text, picker(row, 'by', false, 'Paid By'), picker(row, 'for', true, 'Paid For'), amount, remove]
+    return el('tr', {}, ...[text, picker(row, 'by', 'Paid By'), multiPicker(row), amount, remove]
       .map(control => el('td', {}, control)));
   }));
 }
@@ -281,6 +312,14 @@ document.querySelectorAll('[data-dialog]').forEach(button => {
 document.querySelectorAll('dialog').forEach(dialog => {
   dialog.querySelector('.close').onclick = () => dialog.close();
   dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+});
+
+// Close an open "Paid For" list when clicking elsewhere or pressing Esc.
+document.addEventListener('click', event => {
+  document.querySelectorAll('.multi[open]').forEach(box => { if (!box.contains(event.target)) box.open = false; });
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') document.querySelectorAll('.multi[open]').forEach(box => { box.open = false; });
 });
 
 renderAll();
