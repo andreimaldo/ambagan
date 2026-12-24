@@ -22,6 +22,12 @@
   </header>
 
   <section id="setup">
+    <div class="reset">
+      <button type="button" id="clear" aria-label="Reset: clear all data">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M19 2.5v4.5h-4.5"/></svg>
+      </button>
+      <span id="clear-label" aria-live="polite">reset</span>
+    </div>
     <h2><button type="button" class="section-title" aria-expanded="true">Setup</button></h2>
     <p class="description">Add or remove a person</p>
     <ul id="names"></ul>
@@ -67,13 +73,20 @@
   <section id="settlement">
     <h2><button type="button" class="section-title" aria-expanded="true">Settlement</button></h2>
     <p class="description"><!-- Add the Settlement description here --></p>
+    <fieldset id="algorithm">
+      <legend>Settlement method</legend>
+      <div class="option">
+        <label><input type="radio" name="algorithm" value="minimum"> Minimum transfers</label>
+        <button type="button" class="help" data-dialog="minimum-dialog" aria-label="How minimum transfers works">?</button>
+      </div>
+      <div class="option">
+        <label><input type="radio" name="algorithm" value="equal" checked> Equal payments</label>
+        <button type="button" class="help" data-dialog="equal-dialog" aria-label="How equal payments works">?</button>
+      </div>
+    </fieldset>
     <ol id="payments"></ol>
     <p id="payment-count" class="hint"></p>
   </section>
-
-  <footer>
-    <button type="button" id="clear">Clear all data</button>
-  </footer>
 </main>
 <!-- Pop-up windows: type text inside each dialog-text block. -->
 <dialog id="about-dialog" aria-label="about">
@@ -87,6 +100,24 @@
 <dialog id="support-dialog" aria-label="support">
   <button type="button" class="close" aria-label="Close">×</button>
   <div class="dialog-text"><!-- Add the support text here --></div>
+</dialog>
+<dialog id="minimum-dialog" aria-labelledby="minimum-title">
+  <button type="button" class="close" aria-label="Close">×</button>
+  <div class="dialog-text">
+    <h3 id="minimum-title">Minimum transfers</h3>
+    <p><strong>example:</strong><br>Andrei pays 900 for Ben and Ana.<br>James pays 100 for Ben and Ana.</p>
+    <h4>Settlement</h4>
+    <ul><li>Ben → Andrei 500</li><li>Ana → Andrei 400</li><li>Ana → James 100</li></ul>
+  </div>
+</dialog>
+<dialog id="equal-dialog" aria-labelledby="equal-title">
+  <button type="button" class="close" aria-label="Close">×</button>
+  <div class="dialog-text">
+    <h3 id="equal-title">Equal payments</h3>
+    <p><strong>example:</strong><br>Andrei pays 900 for Ben and Ana.<br>James pays 100 for Ben and Ana.</p>
+    <h4>Settlement</h4>
+    <ul><li>Ben → Andrei 450</li><li>Ben → James 50</li><li>Ana → Andrei 450</li><li>Ana → James 50</li></ul>
+  </div>
 </dialog>
 <script src="app.js"></script>
 </body>

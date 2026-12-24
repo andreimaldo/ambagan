@@ -57,7 +57,7 @@ function netTotals(owes) {
   });
 }
 
-// Optimal Transactions Algorithm. Fairness comes before a low payment count:
+// Optimal Transactions Algorithm ("Equal payments"). Fairness comes before a low payment count:
 // every person who has to pay makes the same number of payments.
 // 1. If each payer can settle with a single payment, do that.
 // 2. Otherwise each payer pays every receiver, in proportion to what that receiver is due.
@@ -111,6 +111,31 @@ function proportionalSplit(payers, receivers) {
   return payers.flatMap((p, i) => receivers
     .map((r, j) => ({ from: p.i, to: r.i, amount: grid[i][j] }))
     .filter(x => x.amount > 0));
+}
+
+// The Minimum Transaction Algorithm ("Minimum transfers", same steps as the workbook):
+// 1. pair a debtor and creditor with exactly equal amounts, if any;
+// 2. otherwise the largest debtor pays the largest creditor;
+// 3. repeat until all balances are zero.
+// It keeps payments low but does not always reach the absolute minimum.
+function minimumTransactions(nets) {
+  const balance = nets.slice();
+  const payments = [];
+  while (balance.some(v => v < 0)) {
+    let from = balance.findIndex(v => v < 0 && balance.includes(-v));
+    let to;
+    if (from >= 0) to = balance.indexOf(-balance[from]);
+    else {
+      from = balance.indexOf(Math.min(...balance));
+      to = balance.indexOf(Math.max(...balance));
+    }
+    const amount = Math.min(-balance[from], balance[to]);
+    if (!(amount > 0)) break;
+    balance[from] += amount;
+    balance[to] -= amount;
+    payments.push({ from, to, amount });
+  }
+  return payments;
 }
 
 /* ---------- Rendering ---------- */
@@ -269,12 +294,19 @@ function renderResults() {
   const totals = netTotals(owes);
   renderMatrix(owes);
   renderSummary(totals);
-  renderSettlement(optimalTransactions(totals.map(t => t.net)));
+  const settle = state.algorithm === 'minimum' ? minimumTransactions : optimalTransactions;
+  renderSettlement(settle(totals.map(t => t.net)));
   save();
 }
-function renderAll() { renderNames(); renderLog(); renderResults(); }
+function renderAll() {
+  document.querySelector(`[name="algorithm"][value="${state.algorithm === 'minimum' ? 'minimum' : 'equal'}"]`).checked = true;
+  renderNames();
+  renderLog();
+  renderResults();
+}
 
 /* ---------- Controls ---------- */
+$('algorithm').onchange = event => { state.algorithm = event.target.value; renderResults(); };
 $('add-name').onsubmit = event => {
   event.preventDefault();
   const input = $('new-name');
@@ -287,17 +319,23 @@ $('add-name').onsubmit = event => {
 };
 $('add-row').onclick = () => { state.expenses.push(blankRow()); renderLog(); save(); };
 
-// Two clicks to clear, to avoid accidents.
+// Two presses to reset, to avoid accidents.
 let armed;
+function disarm() {
+  clearTimeout(armed);
+  armed = null;
+  $('clear-label').textContent = 'reset';
+}
 $('clear').onclick = () => {
   if (!armed) {
-    $('clear').textContent = 'Click again to clear';
-    armed = setTimeout(() => { armed = null; $('clear').textContent = 'Clear all data'; }, 3000);
+    $('clear-label').textContent = 'press again to reset';
+    armed = setTimeout(disarm, 3000);
     return;
   }
-  clearTimeout(armed); armed = null;
-  $('clear').textContent = 'Clear all data';
+  disarm();
   state = { people: [], expenses: [blankRow()] };
+  $('new-name').value = '';
+  $('name-error').textContent = '';
   renderAll();
 };
 

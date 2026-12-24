@@ -51,7 +51,6 @@ tr.none { background:var(--gray-bg); color:var(--gray); }
 #payments { list-style:none; padding:0; margin:0 0 16px; }
 #payments li { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:12px; border-bottom:1px solid var(--line); }
 #payments strong { font-variant-numeric:tabular-nums; }
-footer { text-align:center; padding-block:32px; }
 
 /* Header buttons: same style as other buttons, title color. */
 nav { display:flex; justify-content:center; gap:8px; margin-top:10px; }
@@ -63,7 +62,7 @@ nav button { color:var(--muted); background:var(--bg); font-size:1rem; line-heig
 /* Section titles are buttons; dimmed while their section is collapsed. */
 .section-title { font:inherit; letter-spacing:inherit; color:inherit; background:none; border:0; padding:0 12px; min-height:0; }
 .section-title[aria-expanded="false"] { opacity:.4; }
-section.collapsed > :not(h2) { display:none !important; }
+section.collapsed > :not(h2):not(.reset) { display:none !important; }
 section.collapsed h2 { margin-bottom:0; }
 
 /* Square pop-up window. */
@@ -109,3 +108,36 @@ dialog::backdrop { background:rgb(0 0 0 / .4); }
 .multi label:has(:focus-visible) { outline:2px solid var(--accent); }
 #expenses .multi input { position:absolute; opacity:0; width:1px; height:1px; min-height:0; }
 #expenses td { vertical-align:top; }
+
+/* Settlement method: radio on the left, help button on the right. */
+#algorithm { border:0; padding:0; margin:0 auto 16px; width:max-content; max-width:100%; }
+#algorithm legend { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.option { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.option label { display:flex; align-items:center; gap:8px; min-height:40px; cursor:pointer; }
+.option input { min-height:0; margin:0; accent-color:var(--accent); }
+.help { width:28px; height:28px; min-height:0; padding:0; border-radius:50%; color:var(--muted); line-height:1; }
+.dialog-text h3 { margin:0 0 8px; text-align:center; }
+.dialog-text h4 { margin:16px 0 4px; }
+.dialog-text p { margin:0 0 8px; }
+.dialog-text ol, .dialog-text ul { margin:0 0 8px; padding-left:20px; }
+
+/* Both settlement options on one row; text shrinks a little on narrow phones. */
+#algorithm { display:flex; justify-content:center; gap:clamp(6px, 4vw, 32px); width:auto; font-size:clamp(.75rem, 3.5vw, 1rem); white-space:nowrap; }
+.option { gap:6px; }
+.option label { gap:5px; }
+.help { flex:0 0 24px; width:24px; height:24px; }
+
+
+/* Reset button at the top of Setup. */
+#setup { padding-top:20px; }
+.reset { display:flex; flex-direction:column; align-items:center; gap:4px; margin-bottom:24px; font-size:.8rem; color:var(--muted); }
+#clear { width:44px; height:44px; padding:0; border-radius:50%; display:grid; place-items:center; color:var(--muted); }
+#clear svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
+/* Settlement examples: centered, with text sized to fill the square window. */
+#minimum-dialog, #equal-dialog { --side:min(80vw, 70vh, 420px); position:fixed; }
+#minimum-dialog .close, #equal-dialog .close { position:absolute; top:0; right:0; }
+#minimum-dialog .dialog-text, #equal-dialog .dialog-text { display:flex; flex-direction:column; justify-content:space-evenly; padding:12px; text-align:center; font-size:calc(var(--side) * .054); line-height:1.4; }
+#minimum-dialog .dialog-text > *, #equal-dialog .dialog-text > * { margin:0; }
+#minimum-dialog h3, #equal-dialog h3 { font-size:1.2em; padding-inline:36px; }
+#minimum-dialog ul, #equal-dialog ul { list-style:none; padding:0; }
