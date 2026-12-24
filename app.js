@@ -127,7 +127,7 @@ function multiPicker(row) {
   const summary = el('summary', { ariaLabel: 'Paid For' });
   const list = el('div', {});
   const box = el('details', { className: 'multi' }, summary, list);
-  const names = new Map([[ALL, ALL], ...state.people.map(p => [p.id, p.name])]);
+  const names = new Map([[ALL, 'All'], ...state.people.map(p => [p.id, p.name])]);
   const refresh = () => {
     summary.textContent = row.for.map(id => names.get(id) || '(removed name)').join(', ') || 'Select';
     summary.className = row.for.every(id => names.has(id)) ? '' : 'invalid';
@@ -164,7 +164,7 @@ function renderLog() {
     };
     const remove = el('button', { type: 'button', textContent: '×', ariaLabel: 'Remove row' });
     remove.onclick = () => { state.expenses.splice(i, 1); renderLog(); renderResults(); };
-    return el('tr', {}, ...[text, picker(row, 'by', 'Paid By'), multiPicker(row), amount, remove]
+    return el('tr', {}, ...[text, el('div', { className: 'pick' }, picker(row, 'by', 'Paid By')), multiPicker(row), amount, remove]
       .map(control => el('td', {}, control)));
   }));
 }
