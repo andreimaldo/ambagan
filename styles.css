@@ -1,0 +1,73 @@
+/* Colors: change the look here. */
+:root { --bg:#fbfcfc; --fg:#17211f; --muted:#64716e; --line:#dde3e1; --accent:#0f766e; --field:#fff;
+  --red-bg:#fde2e2; --red:#9b1c1c; --green-bg:#d9f2e3; --green:#10603a; --gray-bg:#e8eaea; --gray:#454b4a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#111615; --fg:#e8eeec; --muted:#97a5a1; --line:#2b3533; --accent:#4fd1c5; --field:#182120;
+  --red-bg:#4a1d1d; --red:#ffb4b4; --green-bg:#123d2a; --green:#9be7bd; --gray-bg:#2c3231; --gray:#c9d1cf; color-scheme:dark; } }
+:root[data-theme="dark"] { --bg:#111615; --fg:#e8eeec; --muted:#97a5a1; --line:#2b3533; --accent:#4fd1c5; --field:#182120;
+  --red-bg:#4a1d1d; --red:#ffb4b4; --green-bg:#123d2a; --green:#9be7bd; --gray-bg:#2c3231; --gray:#c9d1cf; color-scheme:dark; }
+
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, sans-serif; }
+main { max-width:800px; margin:0 auto; padding-block:24px; padding-inline:16px; }
+header { text-align:center; }
+h1 { font-size:1rem; font-weight:600; color:var(--muted); margin:0; }
+h2 { font-size:clamp(2rem, 7vw, 3rem); text-align:center; margin:0 0 20px; letter-spacing:-.02em; line-height:1.15; }
+section { padding-block:56px; border-bottom:1px solid var(--line); }
+.description, .hint { text-align:center; color:var(--muted); margin:0 0 20px; }
+.description:empty { display:none; }
+.error { color:var(--red); text-align:center; min-height:1.5em; margin:8px 0 0; }
+
+input, select, button { font:inherit; color:inherit; background:var(--field); border:1px solid var(--line); border-radius:6px; padding:7px 10px; min-height:38px; }
+button { cursor:pointer; }
+button:hover { border-color:var(--accent); }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+#names { list-style:none; padding:0; margin:0 auto 12px; max-width:360px; }
+#names li, #add-name { display:flex; gap:8px; margin-bottom:8px; }
+#add-name { max-width:360px; margin:0 auto; }
+#names input, #new-name { flex:1; min-width:0; }
+
+.scroll { overflow-x:auto; margin-bottom:12px; }
+table { width:100%; border-collapse:collapse; }
+th, td { padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; }
+th { font-size:.8rem; color:var(--muted); font-weight:600; }
+.num { text-align:right; font-variant-numeric:tabular-nums; }
+#expenses input, #expenses select { width:100%; }
+#expenses td:nth-child(1) { min-width:160px; }
+#expenses td:nth-child(2), #expenses td:nth-child(3), #expenses td:nth-child(4) { min-width:110px; }
+#expenses input[type="number"] { text-align:right; }
+.invalid { background:var(--red-bg) !important; }
+#log > button { display:block; margin:0 auto; }
+
+.tools { display:flex; justify-content:center; align-items:center; gap:8px; margin-bottom:12px; }
+#zoom-level { min-width:4.5ch; text-align:center; font-variant-numeric:tabular-nums; }
+#viewport { overflow:auto; max-height:70vh; border:1px solid var(--line); border-radius:8px; touch-action:pan-x pan-y; cursor:grab; }
+#viewport svg { display:block; margin:0 auto; user-select:none; }
+#viewport rect { fill:var(--field); stroke:var(--line); }
+#viewport rect.head { fill:var(--gray-bg); }
+#viewport rect.due { fill:var(--red-bg); }
+#viewport text { fill:var(--fg); font-size:13px; font-variant-numeric:tabular-nums; }
+#viewport p, #viewport .empty { text-align:center; color:var(--muted); }
+
+tr.pay { background:var(--red-bg); color:var(--red); }
+tr.receive { background:var(--green-bg); color:var(--green); }
+tr.none { background:var(--gray-bg); color:var(--gray); }
+#payments { list-style:none; padding:0; margin:0 0 16px; }
+#payments li { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:12px; border-bottom:1px solid var(--line); }
+#payments strong { font-variant-numeric:tabular-nums; }
+footer { text-align:center; padding-block:32px; }
+
+/* Phones: show each Log row as a small stacked form. */
+@media (max-width: 600px) {
+  #log table, #expenses, #expenses tr, #expenses td { display:block; }
+  #log thead { display:none; }
+  #expenses tr { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:12px 0; border-bottom:1px solid var(--line); }
+  #expenses td { padding:0; border:0; min-width:0 !important; }
+  #expenses td:nth-child(1) { grid-column:1 / -1; }
+  #expenses td:nth-child(5) { text-align:right; }
+  #expenses td:nth-child(2)::before, #expenses td:nth-child(3)::before, #expenses td:nth-child(4)::before { display:block; font-size:.75rem; color:var(--muted); }
+  #expenses td:nth-child(2)::before { content:"Paid By"; }
+  #expenses td:nth-child(3)::before { content:"Paid For"; }
+  #expenses td:nth-child(4)::before { content:"Amount"; }
+  #expenses td:nth-child(5) { align-self:end; }
+}
