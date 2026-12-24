@@ -11,7 +11,7 @@ body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui,
 main { max-width:800px; margin:0 auto; padding-block:24px; padding-inline:16px; }
 header { text-align:center; }
 /* Main title: half the size of the section titles, in a lighter band. */
-h1 { font-size:calc(clamp(2rem, 7vw, 3rem) / 2); font-weight:600; color:var(--muted); margin:0; padding:10px 0; text-transform:uppercase; letter-spacing:.08em; background:var(--field); border-block:1px solid var(--line); }
+h1 { font-size:calc(clamp(2rem, 7vw, 3rem) / 2); font-weight:600; color:var(--fg); margin:0; padding:10px 0; text-transform:uppercase; letter-spacing:.08em; background:var(--field); border-block:1px solid var(--line); }
 h2 { font-size:clamp(2rem, 7vw, 3rem); text-align:center; margin:0 0 20px; letter-spacing:-.02em; line-height:1.15; }
 section { padding-block:56px; border-bottom:1px solid var(--line); }
 .description, .hint { text-align:center; color:var(--muted); margin:0 0 20px; }
@@ -33,12 +33,7 @@ table { width:100%; border-collapse:collapse; }
 th, td { padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; }
 th { font-size:.8rem; color:var(--muted); font-weight:600; }
 .num { text-align:right; font-variant-numeric:tabular-nums; }
-#expenses input, #expenses select { width:100%; }
-#expenses td:nth-child(1) { min-width:160px; }
-#expenses td:nth-child(2), #expenses td:nth-child(3), #expenses td:nth-child(4) { min-width:110px; }
-#expenses input[type="number"] { text-align:right; }
 .invalid { background:var(--red-bg) !important; }
-#log > button { display:block; margin:0 auto; }
 
 .tools { display:flex; justify-content:center; align-items:center; gap:8px; margin-bottom:12px; }
 #zoom-level { min-width:4.5ch; text-align:center; font-variant-numeric:tabular-nums; }
@@ -58,29 +53,15 @@ tr.none { background:var(--gray-bg); color:var(--gray); }
 #payments strong { font-variant-numeric:tabular-nums; }
 footer { text-align:center; padding-block:32px; }
 
-/* Phones: show each Log row as a small stacked form. */
-@media (max-width: 600px) {
-  #log table, #expenses, #expenses tr, #expenses td { display:block; }
-  #log thead { display:none; }
-  #expenses tr { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:12px 0; border-bottom:1px solid var(--line); }
-  #expenses td { padding:0; border:0; min-width:0 !important; }
-  #expenses td:nth-child(1) { grid-column:1 / -1; }
-  #expenses td:nth-child(5) { text-align:right; }
-  #expenses td:nth-child(2)::before, #expenses td:nth-child(3)::before, #expenses td:nth-child(4)::before { display:block; font-size:.75rem; color:var(--muted); }
-  #expenses td:nth-child(2)::before { content:"Paid By"; }
-  #expenses td:nth-child(3)::before { content:"Paid For"; }
-  #expenses td:nth-child(4)::before { content:"Amount"; }
-  #expenses td:nth-child(5) { align-self:end; }
-}
-
 /* Header buttons: same style as other buttons, title color. */
 nav { display:flex; justify-content:center; gap:8px; margin-top:10px; }
-nav button { color:var(--muted); font-size:1rem; line-height:1; width:72px; padding:0; }
+nav button { color:var(--muted); background:var(--bg); font-size:1rem; line-height:1; width:72px; padding:0; }
 
 .icon { flex:0 0 42px; padding:0; font-size:1.25rem; line-height:1; }
 
 /* Eye: half the height of the section title. */
-.eye { font:inherit; color:var(--muted); background:none; border:0; padding:0 10px; min-height:0; opacity:.45; position:absolute; right:100%; top:50%; transform:translateY(-50%); }
+/* The eye sits one letter (.6em) left of the title, centered on its height. */
+.eye { font:inherit; color:var(--muted); background:none; border:0; padding:0; min-height:0; opacity:.45; position:absolute; right:100%; margin-right:.6em; top:-1px; bottom:1px; display:flex; align-items:center; }
 .eye:hover, .eye:focus-visible { opacity:.8; }
 h2 span { position:relative; display:inline-block; }
 .eye svg { display:block; height:.5em; width:.75em; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
@@ -95,3 +76,24 @@ dialog[open] { display:flex; flex-direction:column; }
 dialog::backdrop { background:rgb(0 0 0 / .4); }
 .close { align-self:flex-end; margin:8px; min-width:38px; }
 .dialog-text { flex:1; overflow:auto; padding:0 20px 20px; }
+
+/* Log */
+#expenses input, #expenses select { width:100%; }
+#expenses td:nth-child(1) { min-width:160px; }
+#expenses td:nth-child(2), #expenses td:nth-child(3), #expenses td:nth-child(4) { min-width:110px; }
+#expenses input.num { text-align:right; }
+#log > button { display:block; margin:0 auto; }
+/* Phones: show each Log row as a small stacked form. */
+@media (max-width: 600px) {
+  #log table, #expenses, #expenses tr, #expenses td { display:block; }
+  #log thead { display:none; }
+  #expenses tr { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:12px 0; border-bottom:1px solid var(--line); }
+  #expenses td { padding:0; border:0; min-width:0 !important; }
+  #expenses td:nth-child(1) { grid-column:1 / -1; }
+  #expenses td:nth-child(5) { text-align:right; }
+  #expenses td:nth-child(2)::before, #expenses td:nth-child(3)::before, #expenses td:nth-child(4)::before { display:block; font-size:.75rem; color:var(--muted); }
+  #expenses td:nth-child(2)::before { content:"Paid By"; }
+  #expenses td:nth-child(3)::before { content:"Paid For"; }
+  #expenses td:nth-child(4)::before { content:"Amount"; }
+  #expenses td:nth-child(5) { align-self:end; }
+}

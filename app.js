@@ -14,7 +14,9 @@ function blankRow() { return { description: '', by: '', for: '', amount: '' }; }
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (Array.isArray(s.people) && Array.isArray(s.expenses)) return s;
+    if (Array.isArray(s.people) && Array.isArray(s.expenses)) {
+      return s;
+    }
   } catch (e) { /* storage empty or unavailable */ }
   return { people: [], expenses: [blankRow()] };
 }
@@ -123,8 +125,12 @@ function renderLog() {
   $('expenses').replaceChildren(...state.expenses.map((row, i) => {
     const text = el('input', { value: row.description, ariaLabel: 'Description', placeholder: 'Description' });
     text.oninput = () => { row.description = text.value; save(); };
-    const amount = el('input', { type: 'number', min: '0', step: '0.01', inputMode: 'decimal', value: row.amount, ariaLabel: 'Amount' });
-    amount.oninput = () => { row.amount = amount.value; amount.className = Number(amount.value) < 0 ? 'invalid' : ''; renderResults(); };
+    const amount = el('input', { inputMode: 'decimal', value: row.amount, ariaLabel: 'Amount', placeholder: 'Amount', className: 'num' });
+    amount.oninput = () => {
+      row.amount = amount.value.trim().replace(/,/g, '');
+      amount.className = Number(row.amount) >= 0 ? 'num' : 'num invalid';
+      renderResults();
+    };
     const remove = el('button', { type: 'button', textContent: '×', ariaLabel: 'Remove row' });
     remove.onclick = () => { state.expenses.splice(i, 1); renderLog(); renderResults(); };
     return el('tr', {}, ...[text, picker(row, 'by', false, 'Paid By'), picker(row, 'for', true, 'Paid For'), amount, remove]
