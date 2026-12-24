@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ambagan</title>
-  <meta name="claude:search" content="A budget sharing page for hangouts. Add names and expenses, then see who owes whom, each person's net total and the payments that settle up. Similar to Splitwise.">
+  <meta name="claude:search" content="A budget sharing page for hangouts. Add names and expenses, then see who owes whom, each person's net total and the payments that settle up.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -29,7 +29,7 @@
       <span id="clear-label" aria-live="polite">reset</span>
     </div>
     <h2><button type="button" class="section-title" aria-expanded="true">Setup</button></h2>
-    <p class="description">Add or remove a person</p>
+    <p class="description">Add or remove a members</p>
     <ul id="names"></ul>
     <form id="add-name">
       <input id="new-name" aria-label="New name" placeholder="Name" autocomplete="off" maxlength="40">
@@ -40,7 +40,7 @@
 
   <section id="log">
     <h2><button type="button" class="section-title" aria-expanded="true">Log</button></h2>
-    <p class="description">log the expenses</p>
+    <p class="description">Add here the expenses</p>
     <table>
       <thead><tr><th>Description</th><th>Paid By</th><th>Paid For</th><th class="num">Amount</th><th></th></tr></thead>
       <tbody id="expenses"></tbody>
