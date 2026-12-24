@@ -181,18 +181,17 @@ function applyZoom(value) {
 
 function renderSummary(totals) {
   $('totals').replaceChildren(...totals.map((t, i) => {
-    const [status, cls] = t.net > 0 ? ['To Receive', 'receive'] : t.net < 0 ? ['To Pay', 'pay'] : ['Unaffected', 'none'];
+    const cls = t.net > 0 ? 'receive' : t.net < 0 ? 'pay' : 'none'; // row color shows the status
     return el('tr', { className: cls },
       el('td', { textContent: state.people[i].name }),
-      ...[t.receive, t.pay, t.net].map(v => el('td', { className: 'num', textContent: money(v) })),
-      el('td', { textContent: status }));
+      ...[t.receive, t.pay, t.net].map(v => el('td', { className: 'num', textContent: money(v) })));
   }));
 }
 
 function renderSettlement(payments) {
   const name = i => state.people[i].name;
   $('payments').replaceChildren(...payments.map(p => el('li', {},
-    el('span', { textContent: `${name(p.from)} pays → ${name(p.to)}` }),
+    el('span', { textContent: `${name(p.from)} → ${name(p.to)}` }),
     el('strong', { textContent: money(p.amount) }))));
   $('payment-count').textContent = payments.length ? `Total payments: ${payments.length}` : 'No payments needed.';
 }

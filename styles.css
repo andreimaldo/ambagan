@@ -10,7 +10,8 @@
 body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, sans-serif; }
 main { max-width:800px; margin:0 auto; padding-block:24px; padding-inline:16px; }
 header { text-align:center; }
-h1 { font-size:1rem; font-weight:600; color:var(--muted); margin:0; }
+/* Main title: half the size of the section titles, in a lighter band. */
+h1 { font-size:calc(clamp(2rem, 7vw, 3rem) / 2); font-weight:600; color:var(--muted); margin:0; padding:10px 0; text-transform:uppercase; letter-spacing:.08em; background:var(--field); border-block:1px solid var(--line); }
 h2 { font-size:clamp(2rem, 7vw, 3rem); text-align:center; margin:0 0 20px; letter-spacing:-.02em; line-height:1.15; }
 section { padding-block:56px; border-bottom:1px solid var(--line); }
 .description, .hint { text-align:center; color:var(--muted); margin:0 0 20px; }
@@ -72,14 +73,16 @@ footer { text-align:center; padding-block:32px; }
   #expenses td:nth-child(5) { align-self:end; }
 }
 
-/* Header buttons: same style as other buttons, title color, half the title size (title is 1rem). */
+/* Header buttons: same style as other buttons, title color. */
 nav { display:flex; justify-content:center; gap:8px; margin-top:10px; }
-nav button { color:var(--muted); font-size:.5rem; min-width:64px; }
+nav button { color:var(--muted); font-size:1rem; line-height:1; width:72px; padding:0; }
 
 .icon { flex:0 0 42px; padding:0; font-size:1.25rem; line-height:1; }
 
 /* Eye: half the height of the section title. */
-.eye { font:inherit; color:var(--muted); background:none; border:0; padding:0 8px; min-height:0; vertical-align:middle; }
+.eye { font:inherit; color:var(--muted); background:none; border:0; padding:0 10px; min-height:0; opacity:.45; position:absolute; right:100%; top:50%; transform:translateY(-50%); }
+.eye:hover, .eye:focus-visible { opacity:.8; }
+h2 span { position:relative; display:inline-block; }
 .eye svg { display:block; height:.5em; width:.75em; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 .eye .shut, .eye[aria-expanded="false"] .open { display:none; }
 .eye[aria-expanded="false"] .shut { display:inline; }
