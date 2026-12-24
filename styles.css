@@ -55,18 +55,14 @@ footer { text-align:center; padding-block:32px; }
 
 /* Header buttons: same style as other buttons, title color. */
 nav { display:flex; justify-content:center; gap:8px; margin-top:10px; }
-nav button { color:var(--muted); background:var(--bg); font-size:1rem; line-height:1; width:72px; padding:0; }
+nav button { color:var(--muted); background:var(--bg); font-size:1rem; line-height:1; width:72px; padding:2px 0; min-height:0; }
 
 .icon { flex:0 0 42px; padding:0; font-size:1.25rem; line-height:1; }
 
 /* Eye: half the height of the section title. */
-/* The eye sits one letter (.6em) left of the title, centered on its height. */
-.eye { font:inherit; color:var(--muted); background:none; border:0; padding:0; min-height:0; opacity:.45; position:absolute; right:100%; margin-right:.6em; top:-1px; bottom:1px; display:flex; align-items:center; }
-.eye:hover, .eye:focus-visible { opacity:.8; }
-h2 span { position:relative; display:inline-block; }
-.eye svg { display:block; height:.5em; width:.75em; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
-.eye .shut, .eye[aria-expanded="false"] .open { display:none; }
-.eye[aria-expanded="false"] .shut { display:inline; }
+/* Section titles are buttons; dimmed while their section is collapsed. */
+.section-title { font:inherit; letter-spacing:inherit; color:inherit; background:none; border:0; padding:0 12px; min-height:0; }
+.section-title[aria-expanded="false"] { opacity:.4; }
 section.collapsed > :not(h2) { display:none !important; }
 section.collapsed h2 { margin-bottom:0; }
 

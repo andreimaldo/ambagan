@@ -297,8 +297,8 @@ window.addEventListener('pointermove', e => {
 });
 for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, e => pointers.delete(e.pointerId));
 
-// Eye buttons collapse or expand their section.
-document.querySelectorAll('.eye').forEach(button => {
+// Pressing a section title collapses or expands the section.
+document.querySelectorAll('.section-title').forEach(button => {
   button.onclick = () => {
     const collapsed = button.closest('section').classList.toggle('collapsed');
     button.setAttribute('aria-expanded', String(!collapsed));
