@@ -57,29 +57,60 @@ function netTotals(owes) {
   });
 }
 
-// The Minimum Transaction Algorithm (same steps as the workbook):
-// 1. pair a debtor and creditor with exactly equal amounts, if any;
-// 2. otherwise the largest debtor pays the largest creditor;
-// 3. repeat until all balances are zero.
-// It keeps payments low but does not always reach the absolute minimum.
-function minimumTransactions(nets) {
-  const balance = nets.slice();
-  const payments = [];
-  while (balance.some(v => v < 0)) {
-    let from = balance.findIndex(v => v < 0 && balance.includes(-v));
-    let to;
-    if (from >= 0) to = balance.indexOf(-balance[from]);
-    else {
-      from = balance.indexOf(Math.min(...balance));
-      to = balance.indexOf(Math.max(...balance));
+// Optimal Transactions Algorithm. Fairness comes before a low payment count:
+// every person who has to pay makes the same number of payments.
+// 1. If each payer can settle with a single payment, do that.
+// 2. Otherwise each payer pays every receiver, in proportion to what that receiver is due.
+function optimalTransactions(nets) {
+  const payers = [], receivers = [];
+  nets.forEach((v, i) => {
+    if (v < 0) payers.push({ i, due: -v });
+    if (v > 0) receivers.push({ i, due: v });
+  });
+  return onePaymentEach(payers, receivers) || proportionalSplit(payers, receivers);
+}
+
+// Looks for a way to give each payer one receiver so every receiver is paid exactly.
+// Returns null if there is none (or the search gets too long).
+function onePaymentEach(payers, receivers) {
+  if (payers.length < receivers.length) return null;
+  const order = [...payers].sort((a, b) => b.due - a.due);
+  const left = receivers.map(r => r.due);
+  const chosen = [];
+  let steps = 0;
+  const place = n => {
+    if (n === order.length) return left.every(v => v === 0);
+    const tried = new Set(); // receivers with the same amount left are interchangeable
+    for (let r = 0; r < left.length; r++) {
+      if (left[r] < order[n].due || tried.has(left[r]) || ++steps > 200000) continue;
+      tried.add(left[r]);
+      left[r] -= order[n].due;
+      chosen[n] = r;
+      if (place(n + 1)) return true;
+      left[r] += order[n].due;
     }
-    const amount = Math.min(-balance[from], balance[to]);
-    if (!(amount > 0)) break;
-    balance[from] += amount;
-    balance[to] -= amount;
-    payments.push({ from, to, amount });
-  }
-  return payments;
+    return false;
+  };
+  if (!place(0)) return null;
+  return order.map((p, n) => ({ from: p.i, to: receivers[chosen[n]].i, amount: p.due }))
+    .sort((a, b) => a.from - b.from);
+}
+
+// Splits each payer's debt across all receivers. Shares are rounded down, then the
+// leftover centavos are handed out so every payer's and receiver's total is exact.
+function proportionalSplit(payers, receivers) {
+  const total = receivers.reduce((sum, r) => sum + r.due, 0);
+  const grid = payers.map(p => receivers.map(r => Math.floor(p.due * r.due / total)));
+  const short = payers.map((p, i) => p.due - grid[i].reduce((a, b) => a + b, 0));
+  const unpaid = receivers.map((r, j) => r.due - grid.reduce((a, row) => a + row[j], 0));
+  const give = (i, j, amount) => { grid[i][j] += amount; short[i] -= amount; unpaid[j] -= amount; };
+  // Empty shares are filled first so nobody ends up with fewer payments.
+  grid.forEach((row, i) => row.forEach((v, j) => { if (!v && short[i] && unpaid[j]) give(i, j, 1); }));
+  grid.forEach((row, i) => row.forEach((_, j) => give(i, j, Math.min(short[i], unpaid[j]))));
+
+  return payers.flatMap((p, i) => receivers
+    .map((r, j) => ({ from: p.i, to: r.i, amount: grid[i][j] }))
+    .filter(x => x.amount > 0));
 }
 
 /* ---------- Rendering ---------- */
@@ -238,7 +269,7 @@ function renderResults() {
   const totals = netTotals(owes);
   renderMatrix(owes);
   renderSummary(totals);
-  renderSettlement(minimumTransactions(totals.map(t => t.net)));
+  renderSettlement(optimalTransactions(totals.map(t => t.net)));
   save();
 }
 function renderAll() { renderNames(); renderLog(); renderResults(); }
