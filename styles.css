@@ -71,3 +71,24 @@ footer { text-align:center; padding-block:32px; }
   #expenses td:nth-child(4)::before { content:"Amount"; }
   #expenses td:nth-child(5) { align-self:end; }
 }
+
+/* Header buttons: same style as other buttons, title color, half the title size (title is 1rem). */
+nav { display:flex; justify-content:center; gap:8px; margin-top:10px; }
+nav button { color:var(--muted); font-size:.5rem; min-width:64px; }
+
+.icon { flex:0 0 42px; padding:0; font-size:1.25rem; line-height:1; }
+
+/* Eye: half the height of the section title. */
+.eye { font:inherit; color:var(--muted); background:none; border:0; padding:0 8px; min-height:0; vertical-align:middle; }
+.eye svg { display:block; height:.5em; width:.75em; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.eye .shut, .eye[aria-expanded="false"] .open { display:none; }
+.eye[aria-expanded="false"] .shut { display:inline; }
+section.collapsed > :not(h2) { display:none !important; }
+section.collapsed h2 { margin-bottom:0; }
+
+/* Square pop-up window. */
+dialog { width:min(80vw, 70vh, 420px); height:min(80vw, 70vh, 420px); padding:0; color:var(--fg); background:var(--field); border:1px solid var(--line); border-radius:10px; }
+dialog[open] { display:flex; flex-direction:column; }
+dialog::backdrop { background:rgb(0 0 0 / .4); }
+.close { align-self:flex-end; margin:8px; min-width:38px; }
+.dialog-text { flex:1; overflow:auto; padding:0 20px 20px; }

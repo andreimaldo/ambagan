@@ -1,4 +1,4 @@
-/* Expense Splitter. Mirrors the Excel workbook: Setup, Log, Payment Matrix, Summary, Settlement.
+/* Ambagan. Mirrors the Excel workbook: Setup, Log, Matrix, Summary, Settlement.
    Data lives in `state`; calculations work in centavos; render* functions draw the page. */
 'use strict';
 
@@ -94,7 +94,7 @@ function renderNames() {
       if (error) input.value = p.name;
       else { p.name = input.value.trim(); renderAll(); }
     };
-    const remove = el('button', { type: 'button', textContent: 'Remove' });
+    const remove = el('button', { type: 'button', textContent: '×', className: 'icon', ariaLabel: 'Remove name' });
     remove.onclick = () => { state.people = state.people.filter(x => x !== p); renderAll(); };
     return el('li', {}, input, remove);
   }));
@@ -149,7 +149,7 @@ function renderMatrix(owes) {
     return node;
   };
   imageSize = { width: W * (people.length + 1) + 2, height: H * (people.length + 1) + 2 };
-  const svg = svgNode('svg', { viewBox: `-1 -1 ${imageSize.width} ${imageSize.height}`, role: 'img', 'aria-label': 'Payment matrix' });
+  const svg = svgNode('svg', { viewBox: `-1 -1 ${imageSize.width} ${imageSize.height}`, role: 'img', 'aria-label': 'Matrix' });
   const cell = (col, row, value, cls) => {
     const label = value.length > 13 ? value.slice(0, 12) + '…' : value;
     const text = svgNode('text', { x: col * W + W / 2, y: row * H + H / 2 + 5, 'text-anchor': 'middle' });
@@ -260,5 +260,22 @@ window.addEventListener('pointermove', e => {
   if (before) applyZoom(zoom * spread() / before);
 });
 for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, e => pointers.delete(e.pointerId));
+
+// Eye buttons collapse or expand their section.
+document.querySelectorAll('.eye').forEach(button => {
+  button.onclick = () => {
+    const collapsed = button.closest('section').classList.toggle('collapsed');
+    button.setAttribute('aria-expanded', String(!collapsed));
+  };
+});
+
+// About, guide and support pop-ups. Close with ×, Esc or a click outside.
+document.querySelectorAll('[data-dialog]').forEach(button => {
+  button.onclick = () => $(button.dataset.dialog).showModal();
+});
+document.querySelectorAll('dialog').forEach(dialog => {
+  dialog.querySelector('.close').onclick = () => dialog.close();
+  dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+});
 
 renderAll();
