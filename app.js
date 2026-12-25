@@ -9,7 +9,11 @@ const money = cents => (cents / 100).toLocaleString('en-PH', { minimumFractionDi
 
 /* ---------- State ---------- */
 // people: [{id, name}]   expenses: [{description, by, for, amount}]  (by: a person id; for: list of ids, or ['all'])
+// Every text box in Setup is a person; only boxes with a name count as members.
+function newPerson() { return { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: '' }; }
+function members() { return state.people.filter(p => p.name); }
 let state = load();
+if (!state.people.length) state.people.push(newPerson());
 function blankRow() { return { description: '', by: '', for: [], amount: '' }; }
 function load() {
   try {
@@ -145,19 +149,38 @@ function el(tag, props, ...children) {
   return node;
 }
 
+// A name is saved as it is typed. Invalid names are not saved.
 function renderNames() {
   $('names').replaceChildren(...state.people.map(p => {
-    const input = el('input', { value: p.name, maxLength: 40, ariaLabel: 'Name' });
-    input.onchange = () => {
-      const error = checkName(input.value, p.id);
+    const input = el('input', { value: p.name, maxLength: 40, ariaLabel: 'Name', placeholder: 'Name', autocomplete: 'off' });
+    let before = p.name; // restored if the finished entry is not allowed
+    input.onfocus = () => { before = p.name; };
+    input.oninput = () => {
+      const value = input.value.trim();
+      const error = value ? checkName(value, p.id) : '';
       $('name-error').textContent = error;
-      if (error) input.value = p.name;
-      else { p.name = input.value.trim(); renderAll(); }
+      p.name = error ? before : value;
+      renderLog();
+      renderResults();
     };
+    input.onchange = () => { input.value = p.name; };
+    input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addPerson(); } };
     const remove = el('button', { type: 'button', textContent: '×', className: 'icon', ariaLabel: 'Remove name' });
-    remove.onclick = () => { state.people = state.people.filter(x => x !== p); renderAll(); };
+    remove.onclick = () => {
+      state.people = state.people.filter(x => x !== p);
+      if (!state.people.length) state.people.push(newPerson());
+      $('name-error').textContent = '';
+      renderAll();
+    };
     return el('li', {}, input, remove);
   }));
+}
+
+function addPerson() {
+  state.people.push(newPerson());
+  renderNames();
+  $('names').lastElementChild.querySelector('input').focus();
+  save();
 }
 
 function checkName(value, ownId) {
@@ -170,7 +193,7 @@ function checkName(value, ownId) {
 
 function picker(row, field, label) {
   const select = el('select', { ariaLabel: label }, new Option('Select', ''));
-  state.people.forEach(p => select.add(new Option(p.name, p.id)));
+  members().forEach(p => select.add(new Option(p.name, p.id)));
   const known = [...select.options].some(o => o.value === row[field]);
   if (!known) { select.add(new Option('(removed name)', row[field])); select.className = 'invalid'; }
   select.value = row[field];
@@ -183,7 +206,7 @@ function multiPicker(row) {
   const summary = el('summary', { ariaLabel: 'Paid For' });
   const list = el('div', {});
   const box = el('details', { className: 'multi' }, summary, list);
-  const names = new Map([[ALL, 'All'], ...state.people.map(p => [p.id, p.name])]);
+  const names = new Map([[ALL, 'All'], ...members().map(p => [p.id, p.name])]);
   const refresh = () => {
     summary.textContent = row.for.map(id => names.get(id) || '(removed name)').join(', ') || 'Select';
     summary.className = row.for.every(id => names.has(id)) ? '' : 'invalid';
@@ -229,7 +252,7 @@ function renderLog() {
 let zoom = 1;
 let imageSize = { width: 0, height: 0 };
 function renderMatrix(owes) {
-  const people = state.people;
+  const people = members();
   if (!people.length) {
     imageSize = { width: 0, height: 0 };
     $('viewport').replaceChildren(el('p', { textContent: 'Add names in Setup to see the matrix.' }));
@@ -276,13 +299,13 @@ function renderSummary(totals) {
   $('totals').replaceChildren(...totals.map((t, i) => {
     const cls = t.net > 0 ? 'receive' : t.net < 0 ? 'pay' : 'none'; // row color shows the status
     return el('tr', { className: cls },
-      el('td', { textContent: state.people[i].name }),
+      el('td', { textContent: members()[i].name }),
       ...[t.receive, t.pay, t.net].map(v => el('td', { className: 'num', textContent: money(v) })));
   }));
 }
 
 function renderSettlement(payments) {
-  const name = i => state.people[i].name;
+  const name = i => members()[i].name;
   $('payments').replaceChildren(...payments.map(p => el('li', {},
     el('span', { textContent: `${name(p.from)} → ${name(p.to)}` }),
     el('strong', { textContent: money(p.amount) }))));
@@ -290,7 +313,7 @@ function renderSettlement(payments) {
 }
 
 function renderResults() {
-  const owes = payMatrix(state.people, state.expenses);
+  const owes = payMatrix(members(), state.expenses);
   const totals = netTotals(owes);
   renderMatrix(owes);
   renderSummary(totals);
@@ -307,16 +330,7 @@ function renderAll() {
 
 /* ---------- Controls ---------- */
 $('algorithm').onchange = event => { state.algorithm = event.target.value; renderResults(); };
-$('add-name').onsubmit = event => {
-  event.preventDefault();
-  const input = $('new-name');
-  const error = checkName(input.value);
-  $('name-error').textContent = error;
-  if (error) return;
-  state.people.push({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: input.value.trim() });
-  input.value = '';
-  renderAll();
-};
+$('add-person').onclick = addPerson;
 $('add-row').onclick = () => { state.expenses.push(blankRow()); renderLog(); save(); };
 
 // Two presses to reset, to avoid accidents.
@@ -333,8 +347,7 @@ $('clear').onclick = () => {
     return;
   }
   disarm();
-  state = { people: [], expenses: [blankRow()] };
-  $('new-name').value = '';
+  state = { people: [newPerson()], expenses: [blankRow()] };
   $('name-error').textContent = '';
   renderAll();
 };
