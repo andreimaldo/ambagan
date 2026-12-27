@@ -11,7 +11,8 @@ body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui,
 main { max-width:800px; margin:0 auto; padding-block:24px; padding-inline:16px; }
 header { text-align:center; }
 /* Main title: half the size of the section titles, in a lighter band. */
-h1 { font-size:calc(clamp(2rem, 7vw, 3rem) / 2); font-weight:800; line-height:1.15; color:var(--fg); margin:0; padding:2px 0; text-transform:uppercase; letter-spacing:.08em; background:var(--field); border-block:1px solid var(--line); }
+h1 { font-size:calc(clamp(2rem, 7vw, 3rem) / 2); font-weight:800; line-height:1.15; color:var(--fg); margin:0; text-transform:uppercase; letter-spacing:.08em; }
+.title-band { padding:2px 0; background:var(--field); border-block:1px solid var(--line); }
 h2 { font-size:clamp(2rem, 7vw, 3rem); text-align:center; margin:0 0 20px; letter-spacing:-.02em; line-height:1.15; }
 section { padding-block:56px; border-bottom:1px solid var(--line); }
 .description, .hint { text-align:center; color:var(--muted); margin:0 0 20px; }
@@ -145,3 +146,21 @@ dialog::backdrop { background:rgb(0 0 0 / .4); }
 /* Keep each section title close to the text below it. */
 h2:has(+ .description:not(:empty)), h2:has(+ .description:empty + .hint) { margin-bottom:4px; }
 section.collapsed h2 { margin-bottom:0; }
+
+/* About and guide windows: headings and paragraphs, scrolls inside the square. */
+#about-dialog .dialog-text, #guide-dialog .dialog-text { text-align:left; }
+:is(#about-dialog, #guide-dialog) :is(h3, h4) { text-align:left; margin:16px 0 6px; }
+:is(#about-dialog, #guide-dialog) h5 { font-size:1em; margin:12px 0 4px; }
+:is(#about-dialog, #guide-dialog) p { margin:0 0 8px; }
+:is(#about-dialog, #guide-dialog) .dialog-text > :first-child { margin-top:0; }
+
+/* Main description sits as close to the title as section descriptions do. */
+header .description { margin:4px 0 0; }
+
+/* Support window: message, then images in one column. */
+#support-dialog p { margin:0 0 12px; text-align:center; }
+#support-dialog img { display:block; width:60%; height:auto; margin:0 auto 12px; }
+#support-dialog figure { margin:0 0 16px; text-align:center; }
+#support-dialog figure img { margin-bottom:4px; }
+#support-dialog figcaption { font-weight:600; }
+#support-dialog a { color:var(--accent); overflow-wrap:anywhere; user-select:all; }

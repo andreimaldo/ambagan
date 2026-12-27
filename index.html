@@ -12,13 +12,15 @@
 <main>
   <!-- PAGE DESCRIPTION: type text between the <p> tags below. Empty paragraphs stay hidden. -->
   <header>
-    <h1>Ambagan</h1>
+    <div class="title-band">
+      <h1>Ambagan</h1>
+      <p class="description">a straightforward expense splitting tool</p>
+    </div>
     <nav>
       <button type="button" data-dialog="about-dialog">about</button>
       <button type="button" data-dialog="guide-dialog">guide</button>
       <button type="button" data-dialog="support-dialog">support</button>
     </nav>
-    <p class="description"><!-- Add the page description here --></p>
   </header>
 
   <section id="setup">
@@ -88,15 +90,60 @@
 <!-- Pop-up windows: type text inside each dialog-text block. -->
 <dialog id="about-dialog" aria-label="about">
   <button type="button" class="close" aria-label="Close">×</button>
-  <div class="dialog-text"><!-- Add the about text here --></div>
+  <div class="dialog-text">
+    <p>Ambagan was designed with the intention of having a straightforward expense-splitting tool. To settle payments, a method was used to reduce the time required in figuring out who owes whom. Its minimalist design erases the extra clutter in other tools with the same purpose.</p>
+    <h3>Features</h3>
+    <h4>Balanced Functionality</h4>
+    <p>Ambagan is best used for hangouts or short trips where paying what you owe is done at the end of the day. This choice sets the level of functionality that was designed to balance simplicity and complexity.</p>
+    <h5>No expense tracking</h5>
+    <p>Additional features such as categorizing expenses, visual indication of expense types, date and time logging, and payment channels used are not implemented since these are deemed no longer necessary for the use case.</p>
+    <h5>Shows important results</h5>
+    <p>Other tools show too much information such as graphs and metrics that overwhelms the user. Others, on the other hand, oversimplify. This tool shows the important results that let the members reason with the computation that led to the tool's conclusion.</p>
+    <h4>No Log-in Information</h4>
+    <p>Ambagan does not require log-in information because long term record keeping is not needed for the use case. For sharing the results, a simple screenshot will do.</p>
+  </div>
 </dialog>
 <dialog id="guide-dialog" aria-label="guide">
   <button type="button" class="close" aria-label="Close">×</button>
-  <div class="dialog-text"><!-- Add the guide text here --></div>
+  <div class="dialog-text">
+    <p>A few things that are easy to miss when using Ambagan.</p>
+    <h3>Tips</h3>
+    <h4>Logging expenses</h4>
+    <h5>Include the payer if they shared</h5>
+    <p>The amount is split equally among those ticked in Paid For. If the payer also shared the expense, tick their name too. "All" already includes them.</p>
+    <h5>Complete every row</h5>
+    <p>A row is counted only when it has Paid By, Paid For and an amount. Description is optional.</p>
+    <h5>Changing members</h5>
+    <p>"All" follows the current member list, so adding or removing someone also re-splits earlier "All" expenses. Highlighted fields show a removed member. Fix them so the row is counted.</p>
+    <h4>Reading the results</h4>
+    <h5>Summary colors</h5>
+    <p>Green will receive, red will pay, and gray is unaffected.</p>
+    <h5>Settlement</h5>
+    <p>Choose a method before anyone pays, and stick to it. Tap <strong>?</strong> to see an example of each.</p>
+    <h4>Saving and resetting</h4>
+    <h5>Your data stays on this device</h5>
+    <p>Others can't see your entries. Send them a screenshot of the results.</p>
+    <h5>Starting over</h5>
+    <p>Press reset twice to clear everything. It can't be undone.</p>
+    <h5>Hiding sections</h5>
+    <p>Tap a section title to collapse or open it.</p>
+  </div>
 </dialog>
 <dialog id="support-dialog" aria-label="support">
   <button type="button" class="close" aria-label="Close">×</button>
-  <div class="dialog-text"><!-- Add the support text here --></div>
+  <div class="dialog-text">
+    <p>I will be motivated to continuously sustain and make improvements to this tool if you support my livelihood. You can also give design or feature suggestions</p>
+    <p><a href="mailto:andreireforsadomaldo@gmail.com">andreireforsadomaldo@gmail.com</a></p>
+    <figure>
+      <img src="images/IMG_1153.jpg" alt="GCash QR code" width="665" height="665">
+      <figcaption>GCash</figcaption>
+    </figure>
+    <figure>
+      <img src="images/IMG_1154.jpg" alt="BDO QR code" width="614" height="614">
+      <figcaption>BDO</figcaption>
+    </figure>
+    <img src="images/asking_money.jpg" alt="Smiling face asking for spare change" width="600" height="600">
+  </div>
 </dialog>
 <dialog id="minimum-dialog" aria-labelledby="minimum-title">
   <button type="button" class="close" aria-label="Close">×</button>
